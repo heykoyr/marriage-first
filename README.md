@@ -77,25 +77,12 @@ Also built but not shown here: Edit and Preview profile, photo/video/voice profi
 
 ```mermaid
 flowchart LR
-  subgraph Device["Member's device"]
-    B["Web app (PWA)<br/>secure session cookie"]
-  end
-  subgraph CF["Cloudflare"]
-    W["Next.js on Workers<br/>validation, media re-encoding,<br/>access checks"]
-    T["Turnstile bot check"]
-    E["Email sending<br/>(sign-in codes)"]
-    R2["R2: encrypted backups"]
-  end
-  subgraph SB["Supabase (EU)"]
-    A["Auth + Postgres<br/>row-level security,<br/>consent and block rules, audit log"]
-    S["Private storage<br/>short-lived signed links"]
-  end
-  B --> W
-  B -.-> T
-  W --> A
-  W --> S
-  A --> E
-  A -. weekly snapshot,<br/>tested restore .-> R2
+  B["Member's browser<br/>web app (PWA)"] --> W["Next.js on Cloudflare Workers<br/>validation, media re-encoding,<br/>access checks"]
+  B -. bot check .-> T["Cloudflare Turnstile"]
+  W --> A["Supabase Auth + Postgres (EU)<br/>row-level security,<br/>consent and block rules, audit log"]
+  W --> S["Supabase private storage<br/>short-lived signed links"]
+  A --> E["Cloudflare email<br/>sign-in codes"]
+  A -. weekly encrypted backup,<br/>tested restore .-> R2["Cloudflare R2"]
 ```
 
 Two parts of the design matter most to the product:
